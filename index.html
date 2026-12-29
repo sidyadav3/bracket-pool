@@ -10,6 +10,18 @@
     <meta name="description" content="The Price family March Madness pool: brackets, standings and live scores." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <script src="/theme.js"></script>
+    <script>
+      // Right after a new version goes live, a page can still ask for the old version's files. Reload once to catch up.
+      addEventListener("error", function (e) {
+        var file = e.target && (e.target.src || e.target.href);
+        if (!file || file.indexOf("/assets/") < 0) return;
+        var last = 0;
+        try { last = +sessionStorage.getItem("pm-reload"); sessionStorage.setItem("pm-reload", Date.now()); } catch (x) { last = Date.now(); }
+        if (Date.now() - last > 30000) return location.reload();
+        var splash = document.getElementById("splash");
+        if (splash) splash.innerHTML = '<p>The page couldn\'t load.</p><button class="btn btn-main" onclick="location.reload()">Try again</button>';
+      }, true);
+    </script>
     <title>Price Madness</title>
   </head>
   <body>

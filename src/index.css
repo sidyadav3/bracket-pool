@@ -204,6 +204,7 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 .up-when b { color: var(--paint); }
 .home-side { display: grid; gap: 1.25rem; }
 #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; background: #262b31; color: #fff; }
+#splash p { margin-bottom: 1rem; font: 700 1.6rem/1.2 var(--cond); }
 #splash[hidden] { display: none; }
 .spinner { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; animation: spin .9s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
