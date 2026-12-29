@@ -61,6 +61,25 @@ export function PasskeySettings() {
 }
 
 const HIDE = "pm-passkey-offer";
+const stopOffering = () => { try { localStorage.setItem(HIDE, "1"); } catch { /* it will be offered again next time */ } };
+
+/** The second step of signing up. The account has to exist before it can have a passkey. */
+export function PasskeyStep({ onDone }) {
+  const { list, busy, add } = usePasskeys();
+  const added = list?.length > 0;
+  useEffect(() => { if (added) onDone(); }, [added]);
+  return (
+    <div className="form-page">
+      <h1>Skip the password next time</h1>
+      <p className="note">Your account is ready. Add a passkey to log in with your face, fingerprint or device PIN. Your password still works too.</p>
+      <div className="providers">
+        <button type="button" className="btn btn-main" disabled={busy} onClick={add}><PasskeyIcon />Add a passkey</button>
+      </div>
+      <div className="form-alt"><button type="button" onClick={() => { stopOffering(); onDone(); }}>Skip for now</button></div>
+      <p className="note">You can add one later from your Account page.</p>
+    </div>
+  );
+}
 
 /** On My brackets: a one-time suggestion for people without a passkey. */
 export function PasskeyOffer() {
@@ -68,7 +87,7 @@ export function PasskeyOffer() {
   const [hidden, setHidden] = useState(() => { try { return !!localStorage.getItem(HIDE); } catch { return false; } });
   if (hidden || !list || list.length) return null;
   const dismiss = () => {
-    try { localStorage.setItem(HIDE, "1"); } catch { /* it will be offered again next time */ }
+    stopOffering();
     setHidden(true);
   };
   return (

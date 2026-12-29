@@ -2,7 +2,7 @@ import { PasskeyIcon, ProviderLogo } from "../components/Icons.jsx";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { usePool } from "../lib/pool.jsx";
-import { PasskeySettings } from "../components/Passkeys.jsx";
+import { PasskeySettings, PasskeyStep } from "../components/Passkeys.jsx";
 import { passkeyProblem, run, signInMethods, supabase } from "../lib/supabase.js";
 
 export function Login() {
@@ -13,7 +13,9 @@ export function Login() {
   const [{ providers, passkeys }, setMethods] = useState({ providers: [], passkeys: false });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [joining, setJoining] = useState(false); // signing up, with a passkey step to follow
   useEffect(() => { signInMethods().then(setMethods); }, []);
+  if (user && joining) return <PasskeyStep onDone={() => setJoining(false)} />;
   if (user) return <Navigate to={back} replace />;
   if (setupNeeded) return <div className="page-head"><h1>Accounts open soon</h1><p>The pool's database hasn't been updated for logins yet. Last year's results are all still here to look through.</p></div>;
 
@@ -25,14 +27,19 @@ export function Login() {
     try {
       if (mode === "in") await run(supabase.auth.signInWithPassword({ email: f.email, password: f.password }));
       if (mode === "up") {
+        setJoining(passkeys); // before the call, because being logged in would leave this page
         const data = await run(supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { display_name: f.name.trim() }, emailRedirectTo: `${location.origin}/my` } }));
-        if (!data.session) setMsg({ text: "Check your email for a link to finish signing up." });
+        if (!data.session) {
+          setJoining(false);
+          setMsg({ text: "Check your email for a link to finish signing up." });
+        }
       }
       if (mode === "forgot") {
         await run(supabase.auth.resetPasswordForEmail(f.email, { redirectTo: `${location.origin}/account` }));
         setMsg({ text: "If that address has an account, a reset link is on its way." });
       }
     } catch (err) {
+      setJoining(false);
       setMsg({ bad: true, text: err.code === "invalid_credentials" ? "That email and password don't match an account." : err.message });
     }
     setBusy(false);
