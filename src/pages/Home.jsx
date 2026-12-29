@@ -3,7 +3,7 @@ import Num from "../components/Num.jsx";
 import Standings from "../components/Standings.jsx";
 import { BigBoard, GameCard, Upcoming } from "../components/Games.jsx";
 import { usePool } from "../lib/pool.jsx";
-import { dayTime, names } from "../lib/format.js";
+import { dayTime, firstName, names } from "../lib/format.js";
 import { selectionSunday } from "../lib/scores.js";
 import { Loading, Trophy } from "../components/Icons.jsx";
 import EntryList from "../components/EntryList.jsx";
@@ -37,7 +37,7 @@ function NextUp() {
 }
 
 export default function Home() {
-  const { games, season, ranked, scoreStatus, locked, results } = usePool();
+  const { games, season, ranked, scoreStatus, locked, results, entryList, setupNeeded } = usePool();
   const live = games.filter((g) => g.state === "in");
   const done = games.filter((g) => g.state === "post" && g.key);
   const ahead = games.filter((g) => g.state === "pre");
@@ -45,7 +45,7 @@ export default function Home() {
   const next = ahead.filter((g) => g !== main).slice(0, 5);
   const alsoLive = live.slice(1);
   const rest = (alsoLive.length ? alsoLive : done.filter((g) => g !== main).reverse()).slice(0, 4);
-  const winners = results.champ ? ranked.filter((r) => r.rank === 1) : [];
+  const winners = results.champ && (entryList || setupNeeded) ? ranked.filter((r) => r.rank === 1) : [];
 
   return (
     <>
@@ -54,7 +54,7 @@ export default function Home() {
       {main ? <BigBoard game={main} /> : <div className="bb bb-blank">{scoreStatus === "loading" ? <Loading>Loading scores</Loading> : "No games on the board yet"}</div>}
       <div className="home-grid">
         <section className="box">
-          <div className="head"><h2>{winners.length ? <><Trophy />{season.year} Winner{winners.length > 1 && "s"}: {names(winners.map((w) => w.name))}!!!</> : locked ? "Standings" : "Who's in"}</h2>{locked && <Link to={`/${season.year}/standings`}>Full standings</Link>}</div>
+          <div className="head"><h2>{winners.length ? <><Trophy />{season.year} Winner{winners.length > 1 && "s"}: {names(winners.map(firstName))}!!!</> : locked ? "Standings" : "Who's in"}</h2>{locked && <Link to={`/${season.year}/standings`}>Full standings</Link>}</div>
           {locked ? <Standings /> : <EntryList />}
         </section>
         <div className="home-side">

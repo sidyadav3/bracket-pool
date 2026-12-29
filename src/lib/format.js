@@ -20,4 +20,6 @@ export const daySpan = (a, b) => {
 };
 export const roundOf = (g) => g.headline.split(" - ").at(-1).replace("1st Round", "Round of 64").replace("2nd Round", "Round of 32");
 export const tipTime = (g) => (g.timeSet ? time(g.start) : "Time to be set");
+/** The first name of whoever a bracket belongs to, or the bracket's own name if nobody has said. */
+export const firstName = (e) => e.by?.trim().split(/\s+/)[0] || e.name;
 export const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
