@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Bracket from "../components/Bracket.jsx";
 import Num from "../components/Num.jsx";
+import { PasskeyOffer } from "../components/Passkeys.jsx";
 import { usePool } from "../lib/pool.jsx";
 import { applyPick, countPicks } from "../lib/bracket.js";
 import { dayTime } from "../lib/format.js";
@@ -43,6 +44,7 @@ export function MyBrackets() {
       </ul>
       {open && <Link className={`btn ${mine.length ? "" : "btn-main"}`} to="/my/new">{mine.length ? "Add another bracket" : "Fill out a bracket"}</Link>}
       {!open && !mine.length && <p className="note">You have no brackets for {season.year}. <Link to={`/${season.year}/standings`}>See the standings</Link></p>}
+      <PasskeyOffer />
     </>
   );
 }

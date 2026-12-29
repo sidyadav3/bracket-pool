@@ -19,6 +19,7 @@ Live site: [pricemadness.org](https://pricemadness.org)
 3. Under Authentication > URL Configuration, set the Site URL to `https://pricemadness.org`, add `https://pricemadness.org/**` as a redirect URL, and add `http://localhost:5173/**` as a redirect URL.
 4. Sign up on the site, then run `supabase/make-admin.sql` with your email address.
 5. Optional: turn on the Google or Apple provider in Supabase. Its button appears on the login page by itself.
+6. Optional: under Authentication > Passkeys, turn on passkeys with the relying party ID `pricemadness.org` and the origin `https://pricemadness.org`. The passkey buttons then appear by themselves. Changing the ID later stops every saved passkey working. Supabase calls this feature experimental, so keep passwords on.
 
 ## Each year
 

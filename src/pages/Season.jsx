@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Bracket from "../components/Bracket.jsx";
 import EntryList from "../components/EntryList.jsx";
@@ -40,6 +40,12 @@ export function Scores() {
     || dates.find((d) => games.some((g) => g.date === d && g.state === "pre")) || dates.at(-1);
   const [picked, setPicked] = useState(null);
   const date = dates.includes(picked) ? picked : current;
+  // Bring the opening day into view; on a phone the row is wider than the screen.
+  const row = useRef(null);
+  useEffect(() => {
+    const el = row.current, on = el?.querySelector('[aria-pressed="true"]');
+    if (on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
+  }, [current, dates.length]);
   const rank = { in: 0, pre: 1, post: 2, off: 3 };
   const shown = games.filter((g) => g.date === date).sort((a, b) => rank[a.state] - rank[b.state] || a.start.localeCompare(b.start));
   return (
@@ -48,7 +54,7 @@ export function Scores() {
         <p role="status">{scoreStatus === "stale" ? "ESPN isn't answering right now, so some scores may be behind. Trying again." : "Updates by itself while games are on."}</p>
       </div>
       {!dates.length && (scoreStatus === "loading" ? <Loading>Loading scores</Loading> : <p className="note">No games scheduled yet.</p>)}
-      <div className="days" role="group" aria-label="Day">
+      <div ref={row} className="days" role="group" aria-label="Day">
         {dates.map((d) => <button key={d} type="button" aria-pressed={d === date} onClick={() => setPicked(d)}><b>{Number(d.slice(6))}</b>{new Date(`${d.slice(0, 4)}-${d.slice(4, 6)}-01T12:00Z`).toLocaleDateString([], { month: "short", timeZone: "UTC" })}</button>)}
       </div>
       {date && <h2 className="day-name">{dayFromYmd(date)}</h2>}

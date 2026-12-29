@@ -58,16 +58,16 @@ export default function Home() {
           {locked ? <Standings /> : <EntryList />}
         </section>
         <div className="home-side">
-          <section className="box">
-            <div className="head"><h2>Upcoming games</h2>{next.length > 0 && <Link to={`/${season.year}/scores`}>All scores</Link>}</div>
-            <Upcoming games={next} />
-          </section>
           {rest.length > 0 && (
             <section className="box">
               <div className="head"><h2>{alsoLive.length ? "Also live" : "Latest results"}</h2><Link to={`/${season.year}/scores`}>All scores</Link></div>
               <div className="gc-list">{rest.map((g) => <GameCard key={g.id} game={g} />)}</div>
             </section>
           )}
+          <section className="box">
+            <div className="head"><h2>Upcoming games</h2>{next.length > 0 && <Link to={`/${season.year}/scores`}>All scores</Link>}</div>
+            <Upcoming games={next} />
+          </section>
         </div>
       </div>
     </>

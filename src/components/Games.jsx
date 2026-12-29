@@ -21,7 +21,7 @@ export function BigBoard({ game: g }) {
     const mine = backers(g, t.slot);
     return (
       <div className={`bb-team ${g.state === "post" && !t.won ? "lost" : ""}`} style={teamStyle(t)}>
-        <div className="bb-id"><Logo id={t.id} size={88} onColor={g.state !== "post" || t.won} /><span className="bb-seed">{t.seed ?? field[t.slot]?.seed}</span><h2>{t.name}{g.state === "post" && t.won && <Check />}</h2></div>
+        <div className="bb-id"><span className="bb-logo"><span><Logo id={t.id} size={88} onColor={g.state !== "post" || t.won} />{g.state === "post" && t.won && <Check />}</span></span><span className="bb-seed">{t.seed ?? field[t.slot]?.seed}</span><h2>{t.name}</h2></div>
         <Num value={g.state === "pre" ? "" : t.score} height={132} label={g.state === "pre" ? "No score yet" : `${t.name} ${t.score}`} />
         <p className="bb-backers">{!locked ? "" : mine.length ? <><b>{mine.length}</b> picked them: {names(mine)}</> : g.key ? "Nobody picked them here" : ""}</p>
       </div>

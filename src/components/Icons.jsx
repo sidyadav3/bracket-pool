@@ -11,6 +11,14 @@ export const Loading = ({ children }) => (
 
 export const Check = () => <svg className="check" viewBox="0 0 12 12" role="img" aria-label="Winner"><path d="M2 6.500 5 9.500 10 2.500" /></svg>;
 
+/** A person and a key, the usual sign for a passkey. */
+export const PasskeyIcon = () => (
+  <svg className="pk-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="9" cy="7" r="4.500" /><path d="M1 21c0-5 3.500-7.500 8-7.500 1.800 0 3.400.4 4.700 1.200V21z" />
+    <path fillRule="evenodd" d="M19 9a4 4 0 0 0-1.500 7.700V22l1.500 1.500 2.300-2.300-1.300-1.400 1.300-1.300-1-1.500A4 4 0 0 0 19 9zm0 2a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400z" />
+  </svg>
+);
+
 export const Trophy = () => (
   <svg className="trophy" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M6 2h12v2h4v3.500c0 2.700-2 4.700-4.700 5A6 6 0 0 1 13.500 15.300V18H17v4H7v-4h3.500v-2.700A6 6 0 0 1 6.700 12.500C4 12.200 2 10.200 2 7.500V4h4zM6 6H4v1.500c0 1.300.8 2.400 2 2.800zm12 0v4.300c1.200-.4 2-1.500 2-2.800V6z" fillRule="evenodd" />

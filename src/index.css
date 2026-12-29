@@ -186,6 +186,12 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 .gc-team.won .logo { background: var(--board); outline: 3px solid var(--board); border-radius: 3px; }
 .gc-team.won :is(.gc-seed, small) { color: inherit; }
 .check { width: .62em; height: .62em; margin-left: .3em; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.bb-logo { display: flex; flex: none; }
+.bb-logo > span { position: relative; display: block; }
+.bb-logo .logo { display: block; }
+/* A badge on the corner of the winner's logo, so it takes no room from the name. */
+.bb-logo .check { position: absolute; right: -8px; bottom: -4px; width: 30px; height: 30px; margin: 0; padding: 7px; border-radius: 50%; background: var(--team-ink); color: var(--team); box-shadow: 0 0 0 3px var(--team); }
+.bb-logo > span:not(:has(img)) .check { position: static; display: block; }
 .up-list { list-style: none; padding: 0; }
 .up-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
 .up-list li:last-child { border-bottom: 0; }
@@ -289,6 +295,16 @@ input::placeholder { color: var(--faint); }
 .form-alt button { background: none; border: 0; padding: .3rem 0; text-decoration: underline; text-underline-offset: .2em; }
 .providers { display: grid; gap: .7rem; margin-bottom: 1rem; }
 .providers p { color: var(--dim); }
+.pk-icon { width: 1.35rem; height: 1.35rem; margin-right: .6rem; vertical-align: -.25rem; fill: currentColor; }
+.link { background: none; border: 0; padding: .5rem 0; text-decoration: underline; text-underline-offset: .2em; }
+.passkeys { margin: 0 0 2rem; }
+.passkeys .note { margin: .4rem 0 1rem; }
+.passkeys ul { list-style: none; padding: 0; margin-bottom: 1rem; }
+.passkeys li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.passkeys li small { display: block; color: var(--dim); }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-top: 1.5rem; }
+.offer > div { flex: 1 1 260px; }
+.offer p { color: var(--dim); margin-top: .25rem; }
 .my-list { list-style: none; padding: 0; margin-bottom: 1.5rem; display: grid; gap: .75rem; }
 .my-list li { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.25rem; flex-wrap: wrap; }
 .my-list li > div { flex: 1 1 200px; }
@@ -381,7 +397,9 @@ input::placeholder { color: var(--faint); }
   .bb-mid { grid-column: 1 / -1; grid-row: 1; padding: .8rem; gap: .35rem; }
   .bb-state { font-size: 2.1rem; }
   .bb-id { padding: .8rem .5rem .5rem; gap: .4rem; min-height: 5.6rem; flex-wrap: wrap; align-content: center; }
-  .bb-id .logo { width: 56px; height: 56px; flex: 0 0 100%; }
+  .bb-id .logo { width: 56px; height: 56px; }
+  .bb-logo { flex: 0 0 100%; justify-content: center; }
+  .bb-logo .check { width: 22px; height: 22px; padding: 5px; }
   .bb-backers { padding: 0 .7rem; font-size: .85rem; }
   .nextup { flex-wrap: wrap; } .nextup > div { flex: 1 1 200px; } .nextup .btn { margin: 0; width: 100%; }
   .st-full .rd, .st-full .tb { display: none; }

@@ -1,18 +1,19 @@
-import { ProviderLogo } from "../components/Icons.jsx";
+import { PasskeyIcon, ProviderLogo } from "../components/Icons.jsx";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { usePool } from "../lib/pool.jsx";
-import { enabledProviders, run, supabase } from "../lib/supabase.js";
+import { PasskeySettings } from "../components/Passkeys.jsx";
+import { passkeyProblem, run, signInMethods, supabase } from "../lib/supabase.js";
 
 export function Login() {
   const { user, setupNeeded } = usePool();
   const { state } = useLocation();
   const back = state?.from || "/my";
   const [mode, setMode] = useState(state?.mode || "in"); // in | up | forgot
-  const [providers, setProviders] = useState([]);
+  const [{ providers, passkeys }, setMethods] = useState({ providers: [], passkeys: false });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { enabledProviders().then(setProviders); }, []);
+  useEffect(() => { signInMethods().then(setMethods); }, []);
   if (user) return <Navigate to={back} replace />;
   if (setupNeeded) return <div className="page-head"><h1>Accounts open soon</h1><p>The pool's database hasn't been updated for logins yet. Last year's results are all still here to look through.</p></div>;
 
@@ -36,12 +37,23 @@ export function Login() {
     }
     setBusy(false);
   };
+  const withPasskey = async () => {
+    setBusy(true);
+    setMsg(null);
+    try { await run(supabase.auth.signInWithPasskey()); } catch (err) {
+      const text = passkeyProblem(err);
+      if (text) setMsg({ bad: true, text });
+    }
+    setBusy(false);
+  };
+  const canPasskey = passkeys && mode === "in"; // a new account has to exist before it can have one
   const title = { in: "Log in", up: "Sign up", forgot: "Reset your password" }[mode];
   return (
     <div className="form-page">
       <h1>{title}</h1>
-      {mode !== "forgot" && providers.length > 0 && (
+      {mode !== "forgot" && (canPasskey || providers.length > 0) && (
         <div className="providers">
+          {canPasskey && <button type="button" className="btn" disabled={busy} onClick={withPasskey}><PasskeyIcon />Log in with a passkey</button>}
           {providers.map((p) => <button key={p} type="button" className="btn" onClick={() => supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: `${location.origin}/my` } })}><ProviderLogo name={p} />Continue with {p === "google" ? "Google" : "Apple"}</button>)}
           <p>or use your email</p>
         </div>
@@ -86,6 +98,7 @@ export function Account() {
         <label>New password<input name="password" type="password" required minLength={8} autoComplete="new-password" /><small>At least 8 characters</small></label>
         <button className="btn">Change password</button>
       </form>
+      <PasskeySettings />
       <button type="button" className="btn" onClick={async () => { await supabase.auth.signOut(); go("/"); }}>Log out</button>
     </div>
   );
