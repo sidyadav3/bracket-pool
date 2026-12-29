@@ -1,10 +1,16 @@
+import { teamColors } from "./teamColors.js";
+
 /** Readable text colour for a team-coloured background. */
 export function ink(hex) {
   const n = parseInt((hex || "#333333").slice(1), 16);
   const lin = [n >> 16, (n >> 8) & 255, n & 255].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.18 ? "#0b0c0d" : "#ffffff";
 }
-export const teamStyle = (t) => (t ? { "--team": t.color || "#444a50", "--team-alt": t.alt || "#fff", "--team-ink": ink(t.color || "#444a50") } : undefined);
+export function teamStyle(t) {
+  if (!t) return undefined;
+  const [main, second] = teamColors(t);
+  return { "--team": main, "--team-alt": second, "--team-ink": ink(main) };
+}
 export const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 export const day = (iso) => new Date(iso).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
 export const dayTime = (iso) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
