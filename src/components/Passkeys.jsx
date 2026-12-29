@@ -12,7 +12,11 @@ function usePasskeys() {
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     if (!(await signInMethods()).passkeys) return;
-    try { setList(await run(supabase.auth.passkey.list())); } catch { setList(null); }
+    try { setList(await run(supabase.auth.passkey.list())); } catch (err) {
+      setList(null);
+      // This login was ended from somewhere else, so stop looking logged in.
+      if (err.name === "AuthSessionMissingError") supabase.auth.signOut({ scope: "local" });
+    }
   }, []);
   useEffect(() => { load(); }, [load, user.id]);
   const act = async (action, done) => {
