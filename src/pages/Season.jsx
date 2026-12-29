@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import Bracket from "../components/Bracket.jsx";
 import EntryList from "../components/EntryList.jsx";
 import { GameCard } from "../components/Games.jsx";
@@ -10,13 +10,24 @@ import { ROUNDS } from "../lib/bracket.js";
 import { dayFromYmd } from "../lib/format.js";
 
 export function Standings() {
-  const { season, locked, results, finalTotal } = usePool();
+  const { season, locked, results, finalTotal, entryList, entries } = usePool();
+  const [params, setParams] = useSearchParams();
+  const extras = locked ? entries.some((e) => e.is_main === false) : entryList?.some((r) => r.main === false);
+  const all = !!extras && params.get("show") === "all";
+  const show = (v) => setParams(v ? { show: "all" } : {}, { replace: true });
   return (
     <>
       <div className="page-head"><h1>Standings</h1>
         {locked && <p>{results.champ ? `Final. The championship game total was ${finalTotal ?? "not recorded"}, which settles ties.` : "The pale bar shows how many points each bracket can still reach."}</p>}
       </div>
-      {locked ? <StandingsTable full /> : <div className="box"><EntryList key={season.year} /></div>}
+      {extras && (
+        <div className="seg" role="group" aria-label="Brackets to show">
+          <button type="button" aria-pressed={!all} onClick={() => show(false)}>Main brackets</button>
+          <button type="button" aria-pressed={all} onClick={() => show(true)}>All brackets</button>
+        </div>
+      )}
+      {all && locked && <p className="seg-note">Just for fun. Only main brackets can win the pool.</p>}
+      {locked ? <StandingsTable full all={all} /> : <div className="box"><EntryList all={all} /></div>}
     </>
   );
 }
@@ -57,17 +68,17 @@ export function Results() {
 
 export function Entry() {
   const { id } = useParams();
-  const { ranked, locked, season, teams, results } = usePool();
+  const { ranked, extras, locked, season, teams, results } = usePool();
   // Before the database setup, ids are encoded names, which the router decodes.
-  const e = ranked.find((r) => r.id === id || r.id === encodeURIComponent(id));
+  const e = [...ranked, ...extras].find((r) => r.id === id || r.id === encodeURIComponent(id));
   if (!e) return <div className="page-head"><h1>Bracket not found</h1><p>{locked ? "It may have been removed." : "Other people's brackets stay hidden until the first game tips off."} <Link to={`/${season.year}/standings`}>Back to standings</Link></p></div>;
   const over = !!results.champ;
   return (
     <>
       <div className="page-head entry-head">
-        <div><h1>{e.name}</h1><p>Picked {teams[e.picks.champ]?.name || "no one"} to win it all. Tiebreaker {e.tiebreaker ?? "not set"}.</p></div>
+        <div><h1>{e.name}</h1><p>{e.by && e.by !== e.name && `${e.by}'s bracket. `}Picked {teams[e.picks.champ]?.name || "no one"} to win it all. Tiebreaker {e.tiebreaker ?? "not set"}.{!e.rank && " An extra bracket, so it isn't on the leaderboard."}</p></div>
         <dl className="stats">
-          <div><dt>Place</dt><dd><Num value={e.rank} height={44} /></dd></div>
+          {e.rank && <div><dt>Place</dt><dd><Num value={e.rank} height={44} /></dd></div>}
           <div><dt>Points</dt><dd><Num value={e.total} height={44} /></dd></div>
           <div><dt>{over ? "Right" : "Max"}</dt><dd><Num value={over ? e.correct : e.max} height={44} /></dd></div>
         </dl>

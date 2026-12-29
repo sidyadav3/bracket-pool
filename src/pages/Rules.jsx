@@ -15,9 +15,9 @@ export default function Rules() {
         <h2>Ties</h2>
         <p>Everyone guesses the combined score of the championship game. If brackets finish level, the closest guess wins, over or under. If the guesses are equally close, the brackets share the place.</p>
         <h2>More than one bracket</h2>
-        <p>You can enter as many as you like from one account. Give each a different name.</p>
+        <p>Fill out as many as you like, each with its own name. Only one counts on the leaderboard: your first, unless you choose another on the My brackets page. You can switch until brackets close. The standings can show just the main brackets or all of them.</p>
         <h2>Changing your mind</h2>
-        <p>You can edit until brackets close. Until then only you and the pool admin can see your picks; after that everyone can.</p>
+        <p>You can edit any of your brackets until they close, when the first game tips off. Until then only you and the pool admin can see your picks; after that everyone can.</p>
       </div>
     </>
   );

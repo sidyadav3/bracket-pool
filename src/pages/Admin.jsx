@@ -100,7 +100,7 @@ export default function Admin() {
       <section className="panel">
         <h2>Brackets</h2>
         <table className="rules admin-entries"><tbody>{entries.map((e) => (
-          <tr key={e.id}><th scope="row">{e.name}</th><td>{countPicks(e.picks)} of 63</td><td><Link to={`/my/${e.id}`}>Edit</Link></td><td><button type="button" className="linkish" onClick={() => remove(e)}>Delete</button></td></tr>
+          <tr key={e.id}><th scope="row">{e.name}</th><td>{e.by}</td><td>{countPicks(e.picks)} of 63{e.is_main === false && ", extra"}</td><td><Link to={`/my/${e.id}`}>Edit</Link></td><td><button type="button" className="linkish" onClick={() => remove(e)}>Delete</button></td></tr>
         ))}</tbody></table>
         <div className="row"><Link className="btn" to="/my/new?other">Add one for someone</Link><button type="button" className="btn" onClick={backup}>Download backup</button></div>
       </section>

@@ -75,13 +75,82 @@ language sql stable security definer set search_path = '' as $$
                    from public.seasons s where s.year = y), false)
 $$;
 
+-- One bracket per person counts on the leaderboard ------------------------------
+
+do $$ begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'entries' and column_name = 'is_main') then
+    alter table public.entries add column is_main boolean not null default false;
+    -- Brackets with no account behind them all count. Everyone else starts with their oldest.
+    update public.entries e set is_main = true
+    where e.user_id is null or e.id = (
+      select f.id from public.entries f where f.season = e.season and f.user_id = e.user_id
+      order by f.created_at, f.id limit 1);
+  end if;
+end $$;
+create unique index if not exists entries_one_main on public.entries (season, user_id)
+  where is_main and user_id is not null;
+
+-- The first bracket you make is your main one, whatever the website sends.
+create or replace function public.choose_first_main() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.user_id is null then
+    new.is_main := true;
+  else
+    perform pg_advisory_xact_lock(hashtext(new.season::text || new.user_id::text));
+    new.is_main := not exists (select 1 from public.entries e
+      where e.season = new.season and e.user_id = new.user_id and e.is_main);
+  end if;
+  return new;
+end $$;
+drop trigger if exists entries_first_main on public.entries;
+create trigger entries_first_main before insert on public.entries
+  for each row execute function public.choose_first_main();
+
+-- Deleting your main bracket hands its place to your oldest remaining one.
+create or replace function public.replace_main() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.is_main and old.user_id is not null then
+    update public.entries set is_main = true where id = (
+      select e.id from public.entries e where e.season = old.season and e.user_id = old.user_id
+      order by e.created_at, e.id limit 1);
+  end if;
+  return null;
+end $$;
+drop trigger if exists entries_replace_main on public.entries;
+create trigger entries_replace_main after delete on public.entries
+  for each row execute function public.replace_main();
+
+-- Choose which of your brackets counts, until brackets close.
+create or replace function public.set_main(entry uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare e public.entries;
+begin
+  select * into e from public.entries where id = entry;
+  if e.id is null or e.user_id is null
+     or not (public.is_admin() or (coalesce(e.user_id = auth.uid(), false) and public.season_open(e.season))) then
+    raise exception 'This bracket can''t be changed now' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtext(e.season::text || e.user_id::text));
+  update public.entries set is_main = false where season = e.season and user_id = e.user_id and is_main and id <> e.id;
+  update public.entries set is_main = true where id = e.id;
+end $$;
+
+-- Whose bracket it is, for brackets with no account behind them. Otherwise it's the account's name.
+alter table public.entries add column if not exists player text check (char_length(player) <= 40);
+
 -- Who has entered, without giving away their picks before tip-off.
-create or replace function public.entry_list(y int)
-returns table (id uuid, name text, picked int)
+drop function if exists public.entry_list(int);
+create function public.entry_list(y int)
+returns table (id uuid, name text, picked int, player text, main boolean)
 language sql stable security definer set search_path = '' as $$
   select e.id, e.name,
-         (select count(*)::int from jsonb_each(e.picks) p where p.value <> 'null'::jsonb)
-  from public.entries e where e.season = y order by e.created_at
+         (select count(*)::int from jsonb_each(e.picks) p where p.value <> 'null'::jsonb),
+         coalesce(p.display_name, nullif(trim(e.player), ''), e.name), e.is_main
+  from public.entries e left join public.profiles p on p.id = e.user_id
+  where e.season = y order by e.created_at
 $$;
 
 -- Who can do what ---------------------------------------------------------------
@@ -96,8 +165,10 @@ grant update (display_name) on public.profiles to authenticated; -- nobody can m
 grant select on public.seasons, public.entries to anon, authenticated;
 grant insert, update on public.seasons to authenticated;
 grant insert, delete on public.entries to authenticated;
-grant update (name, picks, tiebreaker, updated_at) on public.entries to authenticated;
-revoke all on function public.handle_new_user() from public, anon, authenticated;
+grant update (name, picks, tiebreaker, player, updated_at) on public.entries to authenticated;
+revoke all on function public.handle_new_user(), public.choose_first_main(), public.replace_main(),
+  public.set_main(uuid) from public, anon, authenticated;
+grant execute on function public.set_main(uuid) to authenticated;
 grant execute on function public.is_admin(), public.season_open(int), public.season_locked(int),
   public.entry_list(int) to anon, authenticated;
 
@@ -139,6 +210,10 @@ select 2026, left(trim(p.name), 40), p.bracket - 'tiebreaker',
        (p.bracket ->> 'tiebreaker')::int, p.created_at
 from public.players p
 on conflict do nothing;
+
+-- Last year people put their own name first, as in "Mer- vibes".
+update public.entries set player = trim(split_part(name, '-', 1))
+where season = 2026 and user_id is null and player is null;
 
 -- The old tables stay as a backup but can no longer be changed from the website.
 revoke insert, update, delete, truncate on public.players, public.results from anon, authenticated;

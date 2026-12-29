@@ -64,7 +64,10 @@ h2 { font-size: 1.9rem; }
 .brand { display: flex; align-items: center; gap: .5rem; white-space: nowrap; font: 900 2.2rem/1 var(--cond); text-transform: uppercase; text-decoration: none; }
 .brand svg { width: 1.9rem; height: 1.9rem; margin-top: -.15rem; fill: #ee7a2b; stroke: #17120a; stroke-width: 1.8; }
 .year { font: 700 1.5rem/1 var(--cond); color: var(--hot); }
-.year select { background: var(--board); border: 2px solid var(--line); padding: .15rem .3rem; font: inherit; color: inherit; }
+.year select { background-color: var(--board); border: 2px solid var(--line); padding: .15rem 1.55rem .15rem .5rem; font: inherit; color: inherit; }
+/* Our own arrow, since the browser's sits hard against the edge. */
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: .7rem; }
+.year select { background-position: right .5rem center; }
 .top nav, .who { display: flex; gap: 1.4rem; }
 .top nav { margin-right: auto; }
 .top nav a, .who a, .acct { font: 700 1.35rem/1 var(--cond); text-decoration: none; padding: .55rem 0 .4rem; border-bottom: 4px solid transparent; white-space: nowrap; }
@@ -251,7 +254,8 @@ button.bk-team:disabled { cursor: default; }
 form { display: grid; gap: 1rem; margin-bottom: 2rem; }
 label { display: grid; gap: .35rem; font-weight: 600; }
 label small { font-weight: 400; color: var(--dim); }
-input, .row select { background: var(--well); border: 2px solid var(--line); border-radius: 0; padding: .65rem .75rem; width: 100%; min-width: 0; }
+input, .row select { background-color: var(--well); border: 2px solid var(--line); border-radius: 0; padding: .65rem .75rem; width: 100%; min-width: 0; }
+.row select { padding-right: 2.2rem; background-position: right .8rem center; }
 input:focus, .row select:focus { border-color: var(--amber); outline: 0; }
 input::placeholder { color: var(--faint); }
 .form-msg { border-left: 5px solid var(--green); padding: .3rem .8rem; }
@@ -264,6 +268,8 @@ input::placeholder { color: var(--faint); }
 .my-list li { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.25rem; flex-wrap: wrap; }
 .my-list li > div { flex: 1 1 200px; }
 .my-list p { color: var(--dim); }
+.my-list li.is-main { box-shadow: inset 5px 0 var(--amber); }
+.main-tag { display: inline-block; margin-left: .6rem; padding: .25rem .5rem .15rem; border-radius: 5px; background: var(--amber); color: #17120a; font: 800 1rem/1 var(--cond); vertical-align: .2em; }
 .savebar { border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -10px 24px rgb(0 0 0 / .35); position: sticky; bottom: 0; z-index: 5; display: flex; align-items: end; gap: 1rem; margin: 1.5rem 0 0; padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); background: var(--board); border: 1px solid var(--line); border-top: 3px solid var(--amber); }
 .savebar label { font-size: .85rem; flex: 1 1 160px; min-width: 0; }
 .savebar input { padding: .45rem .6rem; font-size: 1rem; }
@@ -314,7 +320,7 @@ input::placeholder { color: var(--faint); }
   .bk-name { font-size: 1.25rem; }
   .bk-next { display: block; margin: 1.25rem auto 0; }
 }
-@media (max-width: 960px) {
+@media (max-width: 1160px) {
   .top { padding: calc(.35rem + env(safe-area-inset-top)) .5rem .35rem 1rem; }
   .brand { font-size: clamp(1.45rem, 7.2vw, 2rem); gap: .35rem; margin-right: auto; }
   .brand svg { width: 1.6rem; height: 1.6rem; }
@@ -378,4 +384,21 @@ input::placeholder { color: var(--faint); }
 @media (max-width: 700px) {
   /* Side by side on phones, two similar team colours need a line between them. */
   .bb-team + .bb-mid + .bb-team { border-left: 2px solid var(--board); }
+}
+@media (max-width: 480px) {
+  .my-list li { gap: .7rem; padding-inline: 1rem; }
+  .my-list .btn { padding-inline: .75rem; }
+}
+.seg { display: inline-flex; margin-bottom: 1rem; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--board); }
+.seg button { background: none; border: 0; padding: .65rem 1rem .55rem; font: 700 1.2rem/1 var(--cond); }
+.seg button[aria-pressed="true"] { background: var(--paint); color: var(--board); }
+.seg-note { margin: -.4rem 0 1rem; color: var(--dim); }
+.extra-tag { display: inline-block; margin-left: .5rem; padding: .2rem .4rem .12rem; border: 1px solid var(--line); border-radius: 5px; color: var(--dim); font: 700 .9rem/1 var(--cond); vertical-align: .15em; }
+.st .pl { font-weight: 500; overflow-wrap: anywhere; }
+.st-by, .in-list small { display: block; margin-top: .15rem; color: var(--dim); font-size: .85rem; font-weight: 400; }
+.st-full .st-by { display: none; }
+@media (max-width: 700px) {
+  /* No room for another column on phones, so the player goes under the bracket's name. */
+  .st-full .pl { display: none; }
+  .st-full .st-by { display: block; }
 }

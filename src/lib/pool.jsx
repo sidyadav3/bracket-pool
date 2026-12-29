@@ -113,6 +113,17 @@ export function PoolProvider({ children }) {
 
   const { games, status: scoreStatus } = useScores(season?.year, season?.regions);
 
+  // Whose bracket is whose. The database shares only names here, never picks or emails.
+  const [list, setList] = useState(null); // { year, rows }
+  const year = season?.year;
+  useEffect(() => {
+    if (!year || setupNeeded) return;
+    let stale = false;
+    run(supabase.rpc("entry_list", { y: year })).catch(() => []).then((rows) => { if (!stale) setList({ year, rows }); });
+    return () => { stale = true; };
+  }, [year, data, setupNeeded, profile?.display_name]);
+  const entryList = list && list.year === year ? list.rows : null;
+
   const derived = useMemo(() => {
     if (!season) return null;
     const { regions } = season;
@@ -128,20 +139,27 @@ export function PoolProvider({ children }) {
       const slot = teams[t.slot];
       if (slot && !slot.id) Object.assign(slot, { id: t.id, name: t.name, abbr: t.abbr, color: t.color || slot.color, alt: t.alt || slot.alt });
     }
+    const owner = Object.fromEntries((entryList || []).map((r) => [r.id, r.player]));
     const entries = data.entries
       .filter((e) => e.season === season.year)
-      .map((e) => ({ ...e, picks: normalizePicks(e.picks, regions) }));
+      .map((e) => ({ ...e, by: owner[e.id], picks: normalizePicks(e.picks, regions) }));
+    // Each person's main bracket plays for the leaderboard; their others are scored but not ranked.
+    // is_main is missing until the latest supabase/setup.sql has been run, and then every bracket counts.
+    const board = entries.filter((e) => e.is_main !== false);
+    const total = results.champ ? finalTotal : null;
     return {
-      regions, teams, allGames: all, overrides, results, finalTotal, entries,
+      regions, teams, allGames: all, overrides, results, finalTotal, entries, board,
       out: eliminated(results, regions),
-      ranked: rankEntries(entries, results, regions, results.champ ? finalTotal : null),
+      ranked: rankEntries(board, results, regions, total),
+      rankedAll: rankEntries(entries, results, regions, total),
+      extras: rankEntries(entries.filter((e) => e.is_main === false), results, regions, total).map((e) => ({ ...e, rank: null })),
       byKey: Object.fromEntries(games.filter((g) => g.key).map((g) => [g.key, g])),
     };
-  }, [season, games, data]);
+  }, [season, games, data, entryList]);
 
   const value = {
     loading: !data && !error, error, setupNeeded, reload, seasons, season, upcoming, locked, now,
-    open: !!season && lockTime != null && !locked, games, scoreStatus, ...derived,
+    open: !!season && lockTime != null && !locked, games, scoreStatus, entryList, ...derived,
     user, profile, authReady, isAdmin: !!profile?.is_admin, loadProfile, notify, toast,
   };
   return <Pool.Provider value={value}>{children}</Pool.Provider>;

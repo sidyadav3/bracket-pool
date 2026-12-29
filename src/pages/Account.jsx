@@ -6,8 +6,9 @@ import { enabledProviders, run, supabase } from "../lib/supabase.js";
 
 export function Login() {
   const { user, setupNeeded } = usePool();
-  const back = useLocation().state?.from || "/my";
-  const [mode, setMode] = useState("in"); // in | up | forgot
+  const { state } = useLocation();
+  const back = state?.from || "/my";
+  const [mode, setMode] = useState(state?.mode || "in"); // in | up | forgot
   const [providers, setProviders] = useState([]);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,7 @@ export function Login() {
       if (mode === "in") await run(supabase.auth.signInWithPassword({ email: f.email, password: f.password }));
       if (mode === "up") {
         const data = await run(supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { display_name: f.name.trim() }, emailRedirectTo: `${location.origin}/my` } }));
-        if (!data.session) setMsg({ text: "Check your email for a link to finish making your account." });
+        if (!data.session) setMsg({ text: "Check your email for a link to finish signing up." });
       }
       if (mode === "forgot") {
         await run(supabase.auth.resetPasswordForEmail(f.email, { redirectTo: `${location.origin}/account` }));
@@ -35,7 +36,7 @@ export function Login() {
     }
     setBusy(false);
   };
-  const title = { in: "Log in", up: "Make an account", forgot: "Reset your password" }[mode];
+  const title = { in: "Log in", up: "Sign up", forgot: "Reset your password" }[mode];
   return (
     <div className="form-page">
       <h1>{title}</h1>
@@ -54,7 +55,7 @@ export function Login() {
       </form>
       <div className="form-alt">
         {mode !== "in" && <button type="button" onClick={() => { setMode("in"); setMsg(null); }}>I already have an account</button>}
-        {mode !== "up" && <button type="button" onClick={() => { setMode("up"); setMsg(null); }}>Make an account</button>}
+        {mode !== "up" && <button type="button" onClick={() => { setMode("up"); setMsg(null); }}>Sign up</button>}
         {mode === "in" && <button type="button" onClick={() => { setMode("forgot"); setMsg(null); }}>Forgot password</button>}
       </div>
     </div>

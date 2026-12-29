@@ -31,7 +31,7 @@ function NextUp() {
         <h2>days to Selection Sunday {upcoming.year}</h2>
         <p>The field is announced {sunday.toLocaleDateString([], { month: "long", day: "numeric", timeZone: "UTC" })}. Brackets open soon after.</p>
       </div>
-      {!user && <Link className="btn btn-main" to="/login">Make an account</Link>}
+      {user ? <Link className="btn" to="/my">My brackets</Link> : <Link className="btn btn-main" to="/login" state={{ mode: "up" }}>Sign up</Link>}
     </section>
   );
 }

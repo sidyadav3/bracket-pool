@@ -64,17 +64,13 @@ function Header() {
           : <span className="year">{y}</span>}
         <nav aria-label="Main">
           <NavLink end to={`/${y}`} className={({ isActive }) => (isActive || pathname === "/" ? "active" : "")}>Home</NavLink>
+          <NavLink to="/my">My brackets</NavLink>
           <NavLink to={`/${y}/standings`}>Standings</NavLink>
           <NavLink to={`/${y}/scores`}>Scores{live > 0 && <Live>{live} live</Live>}</NavLink>
           <NavLink to={`/${y}/bracket`}>Bracket</NavLink>
           <NavLink to="/rules">Rules</NavLink>
         </nav>
-        {user && (
-          <div className="who">
-            <NavLink to="/my">My brackets</NavLink>
-            {isAdmin && <NavLink to="/admin">Admin</NavLink>}
-          </div>
-        )}
+        {isAdmin && <div className="who"><NavLink to="/admin">Admin</NavLink></div>}
       </div>
     </header>
   );

@@ -5,8 +5,8 @@ import { usePool } from "../lib/pool.jsx";
 import { names, roundOf, teamStyle, tipTime } from "../lib/format.js";
 
 export function useBackers() {
-  const { entries, locked } = usePool();
-  return (g, slot) => (locked && g.key && slot ? entries.filter((e) => e.picks[g.key] === slot).map((e) => e.name) : []);
+  const { board, locked } = usePool();
+  return (g, slot) => (locked && g.key && slot ? board.filter((e) => e.picks[g.key] === slot).map((e) => e.name) : []);
 }
 
 const periodName = (p) => (p > 2 ? `OT${p > 3 ? p - 2 : ""}` : p === 1 ? "1st half" : "2nd half");
