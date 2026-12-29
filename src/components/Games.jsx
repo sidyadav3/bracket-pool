@@ -2,7 +2,7 @@ import Num from "./Num.jsx";
 import Logo from "./Logo.jsx";
 import { Check, Live } from "./Icons.jsx";
 import { usePool } from "../lib/pool.jsx";
-import { daySpan, names, roundOf, teamStyle, tipTime } from "../lib/format.js";
+import { daySpan, isHalftime, names, nameWidth, roundOf, teamStyle, tipTime } from "../lib/format.js";
 import { roundDates } from "../lib/scores.js";
 
 export function useBackers() {
@@ -28,12 +28,13 @@ export function BigBoard({ game: g }) {
     );
   };
   return (
-    <section className={`bb ${g.state === "in" ? "is-live" : ""}`} aria-label={`${g.teams[0].name} against ${g.teams[1].name}`}>
+    <section className={`bb ${g.state === "in" ? "is-live" : ""}`} aria-label={`${g.teams[0].name} against ${g.teams[1].name}`}
+      style={{ "--ems": Math.max(...g.teams.map((t) => nameWidth(t.name))).toFixed(2) }}>
       {side(g.teams[0])}
       <div className="bb-mid">
         {g.state === "in" && <Live />}
         <p className="bb-label">{label(g, season.year)}</p>
-        {g.state === "in" && <><Num value={g.clock} height={46} live /><p className="bb-state live">{g.detail.includes("Half") ? "Halftime" : periodName(g.period)}</p></>}
+        {g.state === "in" && <><Num value={g.clock} height={46} live /><p className="bb-state live">{isHalftime(g) ? "Halftime" : periodName(g.period)}</p></>}
         {g.state === "post" && <p className="bb-state">{g.detail || "Final"}</p>}
         {g.state === "pre" && <p className="bb-state">{tipTime(g)}</p>}
         {g.state === "off" && <p className="bb-state">{g.detail}</p>}
@@ -47,7 +48,7 @@ export function BigBoard({ game: g }) {
 export function GameCard({ game: g }) {
   const { season } = usePool();
   const backers = useBackers();
-  const status = g.state === "in" ? (g.detail.includes("Half") ? "Halftime" : `${periodName(g.period)}, ${g.clock}`) : g.state === "pre" ? tipTime(g) : g.detail || "Final";
+  const status = g.state === "in" ? (isHalftime(g) ? "Halftime" : `${periodName(g.period)}, ${g.clock}`) : g.state === "pre" ? tipTime(g) : g.detail || "Final";
   return (
     <article className={`gc ${g.state === "in" ? "is-live" : ""}`}>
       <header><span>{label(g, season.year)}</span><b>{g.state === "in" && <Live />}{status}</b></header>

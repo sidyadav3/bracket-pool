@@ -106,7 +106,7 @@ export function Account() {
         <button className="btn">Change password</button>
       </form>
       <PasskeySettings />
-      <button type="button" className="btn" onClick={async () => { await supabase.auth.signOut({ scope: "local" }); go("/"); /* this device only */ }}>Log out</button>
+      <button type="button" className="btn btn-red" onClick={async () => { await supabase.auth.signOut({ scope: "local" }); go("/"); /* this device only */ }}>Log out</button>
     </div>
   );
 }

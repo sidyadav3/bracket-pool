@@ -19,6 +19,10 @@ export const daySpan = (a, b) => {
   return `${f(a, { month: "short", day: "numeric" })} and ${a.slice(4, 6) === b.slice(4, 6) ? Number(b.slice(6)) : f(b, { month: "short", day: "numeric" })}`;
 };
 export const roundOf = (g) => g.headline.split(" - ").at(-1).replace("1st Round", "Round of 64").replace("2nd Round", "Round of 32");
+/** Roughly how wide a team's name is on the main board, in ems, so its size can be set to fit one line. */
+export const nameWidth = (name) => [...name.toUpperCase()].reduce((w, c) => w + (c === "W" ? 0.66 : c === "M" ? 0.59 : /[IJ1 '().]/.test(c) ? 0.25 : 0.48), 0);
+/** ESPN says "Halftime" at the break, but "5:32 - 2nd Half" during play. */
+export const isHalftime = (g) => /^half/i.test(g.detail);
 export const tipTime = (g) => (g.timeSet ? time(g.start) : "Time to be set");
 /** The first name of whoever a bracket belongs to, or the bracket's own name if nobody has said. */
 export const firstName = (e) => e.by?.trim().split(/\s+/)[0] || e.name;
