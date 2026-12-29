@@ -21,6 +21,9 @@ function Header() {
     const page = pathname.match(/^\/\d+\/(standings|scores|bracket)/)?.[1] || "";
     go(`/${e.target.value}/${page}`);
   };
+  // Tapping the account icon again, while it's highlighted, goes back home.
+  const acct = user ? "/account" : "/login";
+  const onAcct = pathname === acct;
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
   const other = useTheme() === "dark" ? "Light mode" : "Dark mode";
@@ -49,10 +52,10 @@ function Header() {
             : <path d="M23.5 17A10.5 10.5 0 0 1 11 4.500a10.5 10.5 0 1 0 12.5 12.500z" />}
         </svg>
       </button>
-      <NavLink className="acct" to={user ? "/account" : "/login"} onClick={() => setOpen(false)}>
+      <Link className={`acct ${onAcct ? "active" : ""}`} to={onAcct ? "/" : acct} title={onAcct ? "Back to home" : undefined} onClick={() => setOpen(false)}>
         <svg viewBox="0 0 28 28" aria-hidden="true" className={user ? "filled" : ""}><circle cx="14" cy="9" r="5.5" /><path d="M3.5 25.5c0-6 4.5-8.5 10.5-8.500s10.5 2.5 10.5 8.500z" /></svg>
         <span>{user ? profile?.display_name || "Account" : "Log in"}</span>
-      </NavLink>
+      </Link>
       <button ref={toggle} type="button" className={`menu-btn ${live ? "has-live" : ""}`} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
         <span className="sr">Menu</span>
         <svg viewBox="0 0 28 28" aria-hidden="true"><path d={open ? "M5 5l18 18M23 5L5 23" : "M2 6h24M2 14h24M2 22h24"} /></svg>
