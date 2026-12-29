@@ -1,0 +1,16 @@
+/** Readable text colour for a team-coloured background. */
+export function ink(hex) {
+  const n = parseInt((hex || "#333333").slice(1), 16);
+  const lin = [n >> 16, (n >> 8) & 255, n & 255].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.18 ? "#0b0c0d" : "#ffffff";
+}
+export const teamStyle = (t) => (t ? { "--team": t.color || "#444a50", "--team-alt": t.alt || "#fff", "--team-ink": ink(t.color || "#444a50") } : undefined);
+export const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+export const day = (iso) => new Date(iso).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+export const dayTime = (iso) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+/** ESPN groups games by US Eastern date, given as YYYYMMDD. */
+export const dayFromYmd = (s) =>
+  new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+export const roundOf = (g) => g.headline.split(" - ").at(-1).replace("1st Round", "Round of 64").replace("2nd Round", "Round of 32");
+export const tipTime = (g) => (g.timeSet ? time(g.start) : "Time to be set");
+export const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);

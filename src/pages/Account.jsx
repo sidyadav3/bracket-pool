@@ -1,0 +1,91 @@
+import { ProviderLogo } from "../components/Icons.jsx";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { usePool } from "../lib/pool.jsx";
+import { enabledProviders, run, supabase } from "../lib/supabase.js";
+
+export function Login() {
+  const { user, setupNeeded } = usePool();
+  const back = useLocation().state?.from || "/my";
+  const [mode, setMode] = useState("in"); // in | up | forgot
+  const [providers, setProviders] = useState([]);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { enabledProviders().then(setProviders); }, []);
+  if (user) return <Navigate to={back} replace />;
+  if (setupNeeded) return <div className="page-head"><h1>Accounts open soon</h1><p>The pool's database hasn't been updated for logins yet. Last year's results are all still here to look through.</p></div>;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    setBusy(true);
+    setMsg(null);
+    try {
+      if (mode === "in") await run(supabase.auth.signInWithPassword({ email: f.email, password: f.password }));
+      if (mode === "up") {
+        const data = await run(supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { display_name: f.name.trim() }, emailRedirectTo: `${location.origin}/my` } }));
+        if (!data.session) setMsg({ text: "Check your email for a link to finish making your account." });
+      }
+      if (mode === "forgot") {
+        await run(supabase.auth.resetPasswordForEmail(f.email, { redirectTo: `${location.origin}/account` }));
+        setMsg({ text: "If that address has an account, a reset link is on its way." });
+      }
+    } catch (err) {
+      setMsg({ bad: true, text: err.code === "invalid_credentials" ? "That email and password don't match an account." : err.message });
+    }
+    setBusy(false);
+  };
+  const title = { in: "Log in", up: "Make an account", forgot: "Reset your password" }[mode];
+  return (
+    <div className="form-page">
+      <h1>{title}</h1>
+      {mode !== "forgot" && providers.length > 0 && (
+        <div className="providers">
+          {providers.map((p) => <button key={p} type="button" className="btn" onClick={() => supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: `${location.origin}/my` } })}><ProviderLogo name={p} />Continue with {p === "google" ? "Google" : "Apple"}</button>)}
+          <p>or use your email</p>
+        </div>
+      )}
+      <form onSubmit={submit} key={mode}>
+        {mode === "up" && <label>Your name<input name="name" required maxLength={40} autoComplete="name" /></label>}
+        <label>Email<input name="email" type="email" required autoComplete="email" /></label>
+        {mode !== "forgot" && <label>Password<input name="password" type="password" required minLength={mode === "up" ? 8 : undefined} autoComplete={mode === "up" ? "new-password" : "current-password"} />{mode === "up" && <small>At least 8 characters</small>}</label>}
+        {msg && <p className={`form-msg ${msg.bad ? "bad" : ""}`} role="alert">{msg.text}</p>}
+        <button className="btn btn-main" disabled={busy}>{mode === "forgot" ? "Email me a link" : title}</button>
+      </form>
+      <div className="form-alt">
+        {mode !== "in" && <button type="button" onClick={() => { setMode("in"); setMsg(null); }}>I already have an account</button>}
+        {mode !== "up" && <button type="button" onClick={() => { setMode("up"); setMsg(null); }}>Make an account</button>}
+        {mode === "in" && <button type="button" onClick={() => { setMode("forgot"); setMsg(null); }}>Forgot password</button>}
+      </div>
+    </div>
+  );
+}
+
+export function Account() {
+  const { user, profile, loadProfile, notify } = usePool();
+  const go = useNavigate();
+  const save = async (e, action, done) => {
+    e.preventDefault();
+    const form = e.target;
+    try {
+      await action(Object.fromEntries(new FormData(form)));
+      notify(done);
+      return form;
+    } catch (err) { notify(err.message, true); }
+  };
+  return (
+    <div className="form-page">
+      <h1>Account</h1>
+      <p className="note">Logged in as {user.email}</p>
+      <form key={profile?.display_name} onSubmit={(e) => save(e, async (f) => { await run(supabase.from("profiles").update({ display_name: f.name.trim() }).eq("id", user.id)); await loadProfile(); }, "Name saved")}>
+        <label>Your name<input name="name" required maxLength={40} defaultValue={profile?.display_name} /></label>
+        <button className="btn">Save name</button>
+      </form>
+      <form onSubmit={(e) => save(e, (f) => run(supabase.auth.updateUser({ password: f.password })), "Password changed").then((f) => f?.reset())}>
+        <label>New password<input name="password" type="password" required minLength={8} autoComplete="new-password" /><small>At least 8 characters</small></label>
+        <button className="btn">Change password</button>
+      </form>
+      <button type="button" className="btn" onClick={async () => { await supabase.auth.signOut(); go("/"); }}>Log out</button>
+    </div>
+  );
+}

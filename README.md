@@ -1,41 +1,41 @@
-# 🏀 Price Family March Madness Pool 2026
+# Price Madness
 
-A real-time bracket pool web app for the 2026 NCAA Tournament. Built with React, Supabase, and deployed on Vercel.
+The Price family March Madness pool: brackets, standings and live scores. React and Vite, with Supabase for accounts and data. Hosted on Vercel.
 
-**Live site:** [pricemadness.com](https://pricemadness.com)
-
-## Features
-
-- **Fill out brackets** — pick winners through all 63 games
-- **Live leaderboard** — auto-scores with custom 1-2-4-6-8-10 point system
-- **Max possible tracker** — see how many points each player can still earn
-- **Real-time sync** — all players see the same data instantly via Supabase
-- **Admin controls** — PIN-protected access for editing brackets, entering results, and managing data
-- **Export/Import** — back up and restore all pool data
-- **Mobile friendly** — works on any device
+Live site: [pricemadness.org](https://pricemadness.org)
 
 ## Scoring
 
-| Round | R64 | R32 | Sweet 16 | Elite 8 | Final Four | Championship |
-|-------|-----|-----|----------|---------|------------|--------------|
+| Round | R64 | R32 | Sweet 16 | Elite 8 | Final Four | Final |
+|---|---|---|---|---|---|---|
 | Points | 1 | 2 | 4 | 6 | 8 | 10 |
 
-**Max possible: 146 points**
+146 points for a perfect bracket. The closest guess at the final's combined score breaks ties.
 
-## Tech Stack
+## First-time setup
 
-- **Frontend:** React + Vite
-- **Database:** Supabase (PostgreSQL)
-- **Hosting:** Vercel
-- **Domain:** pricemadness.com
+1. In Supabase, open SQL Editor and run `supabase/setup.sql`. It copies the 2026 pool into the new tables and leaves the old ones in place, read-only.
+2. Under Authentication, turn off "Confirm email" on the Email provider, unless you connect an email service (SMTP). Supabase's built-in mailer is only meant for testing. Password reset emails need SMTP too.
+3. Under Authentication > URL Configuration, set the Site URL to `https://pricemadness.org`, add `https://pricemadness.org/**` as a redirect URL, and add `http://localhost:5173/**` as a redirect URL.
+4. Make an account on the site, then run `supabase/make-admin.sql` with your email address.
+5. Optional: turn on the Google or Apple provider in Supabase. Its button appears on the login page by itself.
 
-## Local Development
+## Each year
+
+After Selection Sunday, go to Admin, choose which region East meets in the Final Four, load the field from ESPN, check it, and open the pool. Brackets close at the first tip-off. To prepare the year after, run `insert into seasons (year) values (2028);`.
+
+## Live scores
+
+Each visitor's browser reads ESPN's public scoreboard every 30 seconds while games are on, and works out the bracket from who played whom. The feed is unofficial and could change, so an admin can set any result by hand.
+
+## Development
 
 ```bash
 npm install
 npm run dev
+npm test
 ```
 
-Opens at `http://localhost:5173`
+The tests replay the real 2026 tournament. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to use a different Supabase project.
 
 ## © 2026 Sid Yadav
