@@ -139,6 +139,7 @@ begin
 end $$;
 
 -- Whose bracket it is, for brackets with no account behind them. Otherwise it's the account's name.
+-- Blank if nobody has said.
 alter table public.entries add column if not exists player text check (char_length(player) <= 40);
 
 -- Who has entered, without giving away their picks before tip-off.
@@ -148,7 +149,7 @@ returns table (id uuid, name text, picked int, player text, main boolean)
 language sql stable security definer set search_path = '' as $$
   select e.id, e.name,
          (select count(*)::int from jsonb_each(e.picks) p where p.value <> 'null'::jsonb),
-         coalesce(p.display_name, nullif(trim(e.player), ''), e.name), e.is_main
+         coalesce(p.display_name, nullif(trim(e.player), '')), e.is_main
   from public.entries e left join public.profiles p on p.id = e.user_id
   where e.season = y order by e.created_at
 $$;
@@ -210,10 +211,6 @@ select 2026, left(trim(p.name), 40), p.bracket - 'tiebreaker',
        (p.bracket ->> 'tiebreaker')::int, p.created_at
 from public.players p
 on conflict do nothing;
-
--- Last year people put their own name first, as in "Mer- vibes".
-update public.entries set player = trim(split_part(name, '-', 1))
-where season = 2026 and user_id is null and player is null;
 
 -- The old tables stay as a backup but can no longer be changed from the website.
 revoke insert, update, delete, truncate on public.players, public.results from anon, authenticated;
