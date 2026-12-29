@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Bracket from "../components/Bracket.jsx";
 import EntryList from "../components/EntryList.jsx";
+import { Loading } from "../components/Icons.jsx";
 import { GameCard } from "../components/Games.jsx";
 import Num from "../components/Num.jsx";
 import StandingsTable from "../components/Standings.jsx";
@@ -46,7 +47,7 @@ export function Scores() {
       <div className="page-head"><h1>Scores</h1>
         <p role="status">{scoreStatus === "stale" ? "ESPN isn't answering right now, so some scores may be behind. Trying again." : "Updates by itself while games are on."}</p>
       </div>
-      {!dates.length && <p className="note">{scoreStatus === "loading" ? "Loading scores" : "No games scheduled yet."}</p>}
+      {!dates.length && (scoreStatus === "loading" ? <Loading>Loading scores</Loading> : <p className="note">No games scheduled yet.</p>)}
       <div className="days" role="group" aria-label="Day">
         {dates.map((d) => <button key={d} type="button" aria-pressed={d === date} onClick={() => setPicked(d)}><b>{Number(d.slice(6))}</b>{new Date(`${d.slice(0, 4)}-${d.slice(4, 6)}-01T12:00Z`).toLocaleDateString([], { month: "short", timeZone: "UTC" })}</button>)}
       </div>

@@ -1,6 +1,16 @@
 /** Red "Live" with a pulsing recording dot. */
 export const Live = ({ children = "Live" }) => <span className="live-tag"><i aria-hidden="true" />{children}</span>;
 
+/** For parts of a page still loading. The full-screen one is in index.html. */
+export const Loading = ({ children }) => (
+  <div className="loading" role="status">
+    <svg className="spinner" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4a20 20 0 0 1 20 20" /></svg>
+    <span className="sr">{children}</span>
+  </div>
+);
+
+export const Check = () => <svg className="check" viewBox="0 0 12 12" role="img" aria-label="Winner"><path d="M2 6.500 5 9.500 10 2.500" /></svg>;
+
 export const Trophy = () => (
   <svg className="trophy" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M6 2h12v2h4v3.500c0 2.700-2 4.700-4.700 5A6 6 0 0 1 13.500 15.300V18H17v4H7v-4h3.500v-2.700A6 6 0 0 1 6.700 12.500C4 12.200 2 10.200 2 7.500V4h4zM6 6H4v1.500c0 1.300.8 2.400 2 2.800zm12 0v4.300c1.200-.4 2-1.500 2-2.800V6z" fillRule="evenodd" />

@@ -127,7 +127,9 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 .bb-id h2 { font-size: clamp(2.2rem, 5.5vw, 4.75rem); font-weight: 900; text-transform: uppercase; line-height: .9; min-width: 0; }
 .bb-seed { font: 700 clamp(1.2rem, 2.2vw, 2rem)/1 var(--cond); }
 .bb-team .numeral { font-size: clamp(5.5rem, 14vw, 11.5rem); color: inherit; }
-.bb-team.lost .numeral { font-weight: 600; opacity: .65; }
+/* Once a game is over, only the winner keeps its colour. */
+.bb-team.lost { background: var(--board-2); color: var(--dim); }
+.bb-team.lost h2, .bb-team.lost .numeral { font-weight: 600; }
 .bb-backers { text-align: center; padding: 0 1.25rem; max-width: 46ch; font-size: .95rem; }
 .bb-mid { padding: 1.25rem 1rem; display: grid; align-content: center; justify-items: center; gap: .8rem; text-align: center; }
 .bb-label { font: 700 1.35rem/1.05 var(--cond); }
@@ -177,7 +179,30 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 .gc-name { flex: 1; font: 700 1.45rem/1 var(--cond); min-width: 0; }
 .gc-name small { font: 400 .85rem/1 var(--text); color: var(--dim); margin-left: .5rem; }
 .gc-team .numeral { align-self: stretch; display: grid; place-items: center; min-width: 4rem; background: var(--board-2); }
-.gc-team.won .numeral { background: var(--team); color: var(--team-ink); }
+.gc-team.won { background: var(--team); color: var(--team-ink); box-shadow: inset 8px 0 var(--team), inset 11px 0 var(--team-alt); }
+.gc-team.won .numeral { background: none; }
+.gc-team.won .gc-name { font-weight: 800; }
+/* Plenty of logos are the same colour as their team, so give them a plain backing. */
+.gc-team.won .logo { background: var(--board); outline: 3px solid var(--board); border-radius: 3px; }
+.gc-team.won :is(.gc-seed, small) { color: inherit; }
+.check { width: .62em; height: .62em; margin-left: .3em; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.up-list { list-style: none; padding: 0; }
+.up-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.up-list li:last-child { border-bottom: 0; }
+.up-list li > b, .up-list div b { font: 700 1.35rem/1 var(--cond); }
+.up-list li > span { color: var(--dim); }
+.up-list div { min-width: 0; display: grid; gap: .35rem; }
+.up-list div p { display: flex; align-items: center; gap: .5rem; }
+.up-when { flex: none; text-align: right; font-size: .9rem; line-height: 1.35; color: var(--dim); }
+.up-when b, .up-when span { display: block; }
+.up-when b { color: var(--paint); }
+.home-side { display: grid; gap: 1.25rem; }
+#splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; background: #262b31; color: #fff; }
+#splash[hidden] { display: none; }
+.spinner { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; animation: spin .9s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.loading { display: grid; place-items: center; padding: 2rem; color: var(--faint); }
+.loading .spinner { width: 36px; height: 36px; }
 .gc-team.lost .numeral { color: var(--dim); font-weight: 600; }
 .gc-team.lost .gc-name { font-weight: 500; color: var(--dim); }
 .days { display: flex; gap: .4rem; overflow-x: auto; padding: 4px 4px .8rem; margin: 0 -4px; }

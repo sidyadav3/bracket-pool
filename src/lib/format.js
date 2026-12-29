@@ -11,6 +11,13 @@ export const dayTime = (iso) => new Date(iso).toLocaleString([], { weekday: "sho
 /** ESPN groups games by US Eastern date, given as YYYYMMDD. */
 export const dayFromYmd = (s) =>
   new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}T12:00:00Z`).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+/** "Mar 18 and 19", from two YYYYMMDD dates. */
+export const daySpan = (a, b) => {
+  const at = (s) => new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}T12:00:00Z`);
+  const f = (s, o) => at(s).toLocaleDateString([], { ...o, timeZone: "UTC" });
+  if (a === b) return f(a, { weekday: "short", month: "short", day: "numeric" });
+  return `${f(a, { month: "short", day: "numeric" })} and ${a.slice(4, 6) === b.slice(4, 6) ? Number(b.slice(6)) : f(b, { month: "short", day: "numeric" })}`;
+};
 export const roundOf = (g) => g.headline.split(" - ").at(-1).replace("1st Round", "Round of 64").replace("2nd Round", "Round of 32");
 export const tipTime = (g) => (g.timeSet ? time(g.start) : "Time to be set");
 export const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);

@@ -13,6 +13,11 @@
     <title>Price Madness</title>
   </head>
   <body>
+    <!-- Covers the page until the pool has loaded; App.jsx hides it. -->
+    <div id="splash" role="status">
+      <svg class="spinner" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4a20 20 0 0 1 20 20" /></svg>
+      <span class="sr">Loading the pool</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

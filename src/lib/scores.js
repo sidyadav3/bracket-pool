@@ -23,6 +23,13 @@ export function tournamentDates(year) {
   });
 }
 
+/** When each round is played: [name, first day, last day]. */
+export function roundDates(year) {
+  const d = tournamentDates(year);
+  return [["Opening Round", d[0], d[1]], ["Round of 64", d[2], d[3]], ["Round of 32", d[4], d[5]], ["Sweet 16", d[6], d[7]],
+    ["Elite 8", d[8], d[9]], ["Final Four", d[10], d[10]], ["Championship", d[11], d[11]]];
+}
+
 const ROUND_WORDS = [/1st Round/i, /2nd Round/i, /Sweet 16/i, /Elite 8/i, /Final Four/i, /National Championship/i];
 const validSeed = (n) => (n >= 1 && n <= 16 ? n : null); // ESPN uses 99 for "not known yet"
 

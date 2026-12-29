@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toggleTheme, useTheme } from "./lib/theme.js";
 import { PoolProvider, usePool } from "./lib/pool.jsx";
-import { Live } from "./components/Icons.jsx";
+import { Live, Loading } from "./components/Icons.jsx";
 import Home from "./pages/Home.jsx";
 import { Entry, Results, Scores, Standings } from "./pages/Season.jsx";
 import Rules from "./pages/Rules.jsx";
@@ -80,7 +80,8 @@ function Shell() {
   const { loading, error, season, toast, reload } = usePool();
   const { pathname } = useLocation();
   useEffect(() => { scrollTo(0, 0); }, [pathname]);
-  if (loading) return <div className="full-msg" role="status">Loading the pool</div>;
+  useLayoutEffect(() => { document.getElementById("splash").hidden = !loading; }, [loading]);
+  if (loading) return null;
   if (error || !season) return <div className="full-msg"><p>The pool couldn't be loaded. Check your connection and try again.</p><button type="button" className="btn btn-main" onClick={reload}>Try again</button></div>;
   return (
     <>
@@ -100,7 +101,7 @@ function Shell() {
 function RequireUser({ admin }) {
   const { authReady, user, profile, isAdmin } = usePool();
   const { pathname } = useLocation();
-  if (!authReady || (user && !profile)) return <p className="note" role="status">Loading</p>;
+  if (!authReady || (user && !profile)) return <Loading>Loading your account</Loading>;
   if (!user) return <Navigate to="/login" replace state={{ from: pathname }} />;
   if (admin && !isAdmin) return <div className="page-head"><h1>Admins only</h1><p>Ask whoever runs the pool for access.</p></div>;
   return <Outlet />;

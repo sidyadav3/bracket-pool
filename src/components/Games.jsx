@@ -1,8 +1,9 @@
 import Num from "./Num.jsx";
 import Logo from "./Logo.jsx";
-import { Live } from "./Icons.jsx";
+import { Check, Live } from "./Icons.jsx";
 import { usePool } from "../lib/pool.jsx";
-import { names, roundOf, teamStyle, tipTime } from "../lib/format.js";
+import { daySpan, names, roundOf, teamStyle, tipTime } from "../lib/format.js";
+import { roundDates } from "../lib/scores.js";
 
 export function useBackers() {
   const { board, locked } = usePool();
@@ -20,7 +21,7 @@ export function BigBoard({ game: g }) {
     const mine = backers(g, t.slot);
     return (
       <div className={`bb-team ${g.state === "post" && !t.won ? "lost" : ""}`} style={teamStyle(t)}>
-        <div className="bb-id"><Logo id={t.id} size={88} onColor /><span className="bb-seed">{t.seed ?? field[t.slot]?.seed}</span><h2>{t.name}</h2></div>
+        <div className="bb-id"><Logo id={t.id} size={88} onColor={g.state !== "post" || t.won} /><span className="bb-seed">{t.seed ?? field[t.slot]?.seed}</span><h2>{t.name}{g.state === "post" && t.won && <Check />}</h2></div>
         <Num value={g.state === "pre" ? "" : t.score} height={132} label={g.state === "pre" ? "No score yet" : `${t.name} ${t.score}`} />
         <p className="bb-backers">{!locked ? "" : mine.length ? <><b>{mine.length}</b> picked them: {names(mine)}</> : g.key ? "Nobody picked them here" : ""}</p>
       </div>
@@ -56,11 +57,38 @@ export function GameCard({ game: g }) {
           <div key={i} className={`gc-team ${g.state === "post" ? (t.won ? "won" : "lost") : ""}`} style={teamStyle(t)}>
             <span className="gc-seed">{t.seed}</span>
             <Logo id={t.id} size={32} />
-            <span className="gc-name">{t.name}{g.key && <small title={mine.join(", ")}>{mine.length ? `${mine.length} picked` : ""}</small>}</span>
+            <span className="gc-name">{t.name}{g.state === "post" && t.won && <Check />}{g.key && <small title={mine.join(", ")}>{mine.length ? `${mine.length} picked` : ""}</small>}</span>
             {g.state !== "pre" && <Num value={t.score} height={26} live={g.state === "in"} />}
           </div>
         );
       })}
     </article>
+  );
+}
+
+/** The next few games. With no matchups known yet, the dates of the rounds still to come. */
+export function Upcoming({ games }) {
+  const { season, upcoming, results, now } = usePool();
+  if (games.length) {
+    return (
+      <ul className="up-list">
+        {games.map((g) => (
+          <li key={g.id}>
+            <div>{g.teams.map((t, i) => <p key={i}><span className="gc-seed">{t.seed}</span><Logo id={t.id} size={24} /><b>{t.name}</b></p>)}</div>
+            <p className="up-when"><b>{g.timeSet ? new Date(g.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : daySpan(g.date, g.date)}</b>{tipTime(g)}{g.tv && <span>{g.tv}</span>}</p>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const year = results.champ ? upcoming?.year : season.year;
+  const today = new Date(now).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replaceAll("-", "");
+  const rounds = year ? roundDates(year).filter(([, , last]) => last >= today) : [];
+  if (!rounds.length) return <p className="note">No more games this season.</p>;
+  return (
+    <>
+      <ul className="up-list">{rounds.map(([name, a, b]) => <li key={name}><b>{name}</b><span>{daySpan(a, b)}</span></li>)}</ul>
+      <p className="note">Expected {year} dates. Matchups appear here once they're set.</p>
+    </>
   );
 }

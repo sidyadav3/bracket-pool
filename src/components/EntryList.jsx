@@ -1,9 +1,10 @@
+import { Loading } from "./Icons.jsx";
 import { usePool } from "../lib/pool.jsx";
 
 /** Before tip-off: who has entered, with their picks kept secret. */
 export default function EntryList({ all = false }) {
   const { entryList } = usePool();
-  if (!entryList) return <p className="note">Loading brackets</p>;
+  if (!entryList) return <Loading>Loading brackets</Loading>;
   const rows = entryList.filter((r) => all || r.main !== false);
   if (!rows.length) return <p className="note">Nobody has entered yet. Be the first.</p>;
   return (
